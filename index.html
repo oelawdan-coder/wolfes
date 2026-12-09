@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WOLFES — Menswear</title>
+<title>WOLFES — حسابات المحل</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -178,17 +178,20 @@ details summary{cursor:pointer;padding:6px 0}
 .bagbar{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-top:2px solid var(--ok);font-size:17px}
 .bagbar .btn{padding:12px 22px;font-size:17px}
 button.kpi{color:inherit;font:inherit;cursor:pointer}
+
+.login{max-width:380px;margin:0 auto;padding:30px 18px 60px;text-align:center}
+.login .mark{width:96px;margin:0 auto}
+.dots{display:flex;justify-content:center;gap:14px;margin-bottom:18px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--mut)}.dots i.on{background:var(--acc);border-color:var(--acc)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pad button{height:68px;border-radius:18px;background:var(--card2);border:1px solid var(--line);font-size:28px;font-weight:800}.pad button:active{background:var(--acc)}
+.pad button:nth-child(10),.pad button:nth-child(12){font-size:18px}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:80;background:var(--tx);color:#000;padding:10px 18px;border-radius:12px;font-weight:800;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand" onclick="go('store')" style="cursor:pointer"><span id="hlogo"></span><b>WOLFES</b></div>
-  <div class="act">
-    <button class="ib" id="btnAdmin" onclick="toggleAdmin()" title="إدارة المحل">🔒</button>
-    <button class="ib" onclick="openCart()" title="الشنطة">🛍️<span class="n hidden" id="cartN">0</span></button>
-  </div>
+  <div class="brand"><span id="hlogo"></span><b>WOLFES</b></div>
+  <div class="act" id="hact"></div>
 </header>
 <main id="app"></main>
 <div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"></div>
@@ -282,7 +285,7 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const DEVICE=lsGet('wolfes-device',null)||(()=>{const d=uid();lsSet('wolfes-device',d);return d})();
 const cloudCfg=()=>({url:lsGet('wolfes-cloud',{}).url||SB_URL,key:lsGet('wolfes-cloud',{}).key||SB_KEY});
 function loadScript(src){return new Promise((res,rej)=>{if(window.supabase)return res();const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=rej;document.head.appendChild(t);setTimeout(()=>rej(new Error('timeout')),15000)})}
-function setSync(st,err=''){syncState=st;syncErr=err;const e=document.getElementById('syncDot');if(e)e.innerHTML=syncBadge()}
+function setSync(st,err=''){const was=syncState;syncState=st;syncErr=err;const e=document.getElementById('syncDot');if(e)e.innerHTML=syncBadge();if(!me&&was!==st&&st!=='busy'&&$('#app'))renderLogin()}
 function syncBadge(){return {off:'',login:'☁️ <small>محتاج تسجيل دخول</small>',offline:'📴 <small>من غير نت — بيتحفظ على الجهاز</small>',error:'⚠️ <small>مشكلة في المزامنة</small>',busy:'☁️ <small>بيزامن...</small>',on:`☁️ <small>متزامن ${lastSync?new Date(lastSync).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}):''}</small>`}[syncState]||''}
 async function makeClient(){const {url,key}=cloudCfg();if(!url||!key)return null;
   await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js');
@@ -298,7 +301,7 @@ async function cloudLogin(url,key,email,pass){
   lsSet('wolfes-cloud',{url:url.trim(),key:key.trim()});sb=null;
   try{sb=await makeClient()}catch(e){return toast('مفيش نت أو الرابط غلط')}
   const {error}=await sb.auth.signInWithPassword({email:email.trim(),password:pass});
-  if(error)return toast('الإيميل أو الباسورد غلط');toast('اتوصل بالسحابة ✔');initSync();
+  if(error)return toast('الإيميل أو الباسورد غلط');toast('اتوصل ✔');await initSync();render();
 }
 async function cloudLogout(){if(sb)await sb.auth.signOut();lsSet('wolfes-cloud',{});sb=null;setSync('off');toast('الجهاز ده اتفصل عن السحابة')}
 async function queueAll(){for(const st of SYNC_STORES){if(st==='settings'){await DB.put('outbox',{id:'settings|main',store:'settings',rid:'main'});continue}for(const r of S[st])await DB.put('outbox',{id:st+'|'+r.id,store:st,rid:r.id})}toast('هيترفع في المزامنة الجاية');syncNow()}
@@ -306,6 +309,7 @@ async function syncNow(){
   if(!sb||syncing)return;if(!navigator.onLine)return setSync('offline');
   syncing=true;setSync('busy');let changed=false;
   try{
+    {const {data}=await sb.auth.getUser();if(!data||!data.user){syncing=false;return setSync('login')}}
     const ob=await DB.all('outbox');
     for(let i=0;i<ob.length;i+=200){const chunk=ob.slice(i,i+200);
       const rows=chunk.map(x=>{const r=x.store==='settings'?S.settings:S[x.store].find(o=>o.id===x.rid);return r&&{store:x.store,id:x.rid,data:cleanRec(x.store,r),device:DEVICE}}).filter(Boolean);
@@ -532,14 +536,32 @@ const canVoid=rec=>isPartner()||(rec.user===me.id&&Date.now()-rec.date<5*60000);
 /* ============ ROUTING ============ */
 let view='store',tab='dash',unlocked=false,cat='الكل',cart=[];
 try{cart=JSON.parse(localStorage.getItem('wolfes-cart')||'[]')}catch(e){}
-function persistCart(){try{localStorage.setItem('wolfes-cart',JSON.stringify(cart))}catch(e){};const n=cart.reduce((a,c)=>a+c.qty,0);const b=$('#cartN');b.textContent=n;b.classList.toggle('hidden',!n)}
-function go(v){view=v;$('#btnAdmin').textContent=v==='admin'?'🏬':'🔒';render();scrollTo(0,0)}
+function persistCart(){}
+function go(v){view=v;render();scrollTo(0,0)}
 function toggleAdmin(){if(view==='admin')return go('store');if(unlocked)return go('admin');pinModal()}
-function render(){view==='admin'?renderAdmin():renderStore()}
+function render(){me?renderAdmin():renderLogin()}
 function openModal(h){const m=$('#modal');m.innerHTML=`<div class="sheet">${h}</div>`;m.classList.remove('hidden')}
 function closeModal(){$('#modal').classList.add('hidden');$('#modal').innerHTML=''}
 
-/* ============ STOREFRONT ============ */
+
+/* ============ LOGIN: big number pad, no typing ============ */
+let pinBuf='';
+function renderLogin(){
+  const needCloud=!!cloudCfg().url&&syncState==='login', offline=!!cloudCfg().url&&syncState==='offline'&&!lsGet('wolfes-pull',null);
+  $('#app').innerHTML=`<div class="login"><div class="mark">${logoSVG(96)}</div><div class="wordmark" style="font-size:52px">WOLFES</div><p class="mut" style="margin-bottom:18px">حسابات المحل</p>
+  ${offline?`<div class="note">📶 أول مرة على الجهاز ده محتاج نت. اتأكد إن النت شغال وافتح الصفحة تاني.</div>`
+  :needCloud?`<div class="box" style="text-align:right"><h4>☁️ أول مرة على الجهاز ده</h4><p class="mut" style="margin-bottom:8px">اكتب إيميل وباسورد المحل مرة واحدة بس.</p>
+    <label class="f">إيميل المحل<input id="ce" dir="ltr" type="email" autocomplete="username"></label><label class="f">الباسورد<input id="cp" dir="ltr" type="password" autocomplete="current-password"></label>
+    <button class="btn acc huge" onclick="cloudLogin(SB_URL,SB_KEY,$('#ce').value,$('#cp').value)">✔ وصّل الجهاز</button></div>`
+  :`<p style="font-weight:800;margin-bottom:10px">اكتب رقمك السري</p><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?'on':''}"></i>`).join('')}</div>
+    <div class="pad" dir="ltr">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="pinKey('${n}')">${n}</button>`).join('')}<button onclick="pinBuf='';renderLogin()">مسح</button><button onclick="pinKey('0')">0</button><button onclick="pinBuf=pinBuf.slice(0,-1);renderLogin()">⌫</button></div>
+    ${syncBadge()?`<p class="mut" style="margin-top:12px">${syncBadge()}</p>`:''}`}</div>`;
+}
+function pinKey(d){if(pinBuf.length>=6)return;pinBuf+=d;const u=users().find(x=>String(x.pin)===pinBuf);
+  if(u){pinBuf='';me=u;tab='dash';go('admin');toast('أهلاً '+u.name);return}
+  if(pinBuf.length>=Math.max(4,...users().map(x=>String(x.pin).length))){pinBuf='';toast('الرقم السري غلط');}
+  renderLogin()}
+/* ============ STOREFRONT (not used) ============ */
 function renderStore(){
   const st=S.settings,live=liveReels();
   const pub=S.products.filter(p=>p.published);
@@ -676,8 +698,8 @@ function pinModal(){
   <form onsubmit="event.preventDefault();login(this.pin.value)"><input class="inp big" name="pin" type="password" inputmode="numeric" autocomplete="off" autofocus placeholder="••••"><button class="btn acc huge">دخول</button></form>`);
 }
 function login(pin){const u=users().find(x=>String(x.pin)===String(pin));if(!u)return toast('الرقم السري غلط');me=u;unlocked=true;closeModal();tab='dash';go('admin');toast('أهلاً '+u.name)}
-function logout(){me=null;unlocked=false;go('store')}
-const TILES=[['day','📅','اليوم',1],['pos','🛒','بيع',1],['ret','↩️','مرتجع وتبديل',1],['exp','🧾','مصاريف',1],['boxes','💰','الخزن'],['inv','📥','بضاعة جت'],['partners','🤝','الشركاء'],['stock','🐺','الجرد'],['pnl','📊','الحسابات'],['log','📜','السجل'],['products','👕','الأسعار والصور'],['orders','📦','طلبات'],['reels','🎥','فيديوهات'],['settings','⚙️','الإعدادات']];
+function logout(){me=null;unlocked=false;pinBuf='';go('login')}
+const TILES=[['day','📅','اليوم',1],['pos','🛒','بيع',1],['ret','↩️','مرتجع وتبديل',1],['exp','🧾','مصاريف',1],['boxes','💰','الخزن'],['inv','📥','بضاعة جت'],['partners','🤝','الشركاء'],['stock','🐺','الجرد'],['pnl','📊','الحسابات'],['log','📜','السجل'],['products','👕','الأسعار والصور'],['settings','⚙️','الإعدادات']];
 const myTiles=()=>TILES.filter(t=>isPartner()||t[3]);
 function openTab(k){tab=k;renderAdmin();scrollTo(0,0)}
 function renderAdmin(){
@@ -706,8 +728,7 @@ function reminders(){
   if(!isPartner())return out;
   const st=S.settings,m=S.expenses.filter(e=>live(e)&&inRange(e.date,'month'));
   if(+st.rent&&!m.some(e=>e.kind==='rent'))out.push(`🏠 إيجار الشهر ده لسه متسجلش <button class="btn sm acc" onclick="expModal('rent')">سجّله</button>`);
-  workers().forEach(w=>{if(!m.some(e=>e.kind==='salary'&&e.who===w.name))out.push(`👤 مرتب ${esc(w.name)} لسه متسجلش <button class="btn sm acc" onclick="expModal('salary','${esc(w.name)}')">سجّله</button>`)});
-  const n=S.orders.filter(o=>o.status==='جديد').length;if(n)out.push(`📦 عندك ${n} طلب جديد <button class="btn sm acc" onclick="openTab('orders')">شوفهم</button>`);
+  workers().filter(w=>w.salary>0).forEach(w=>{if(!m.some(e=>e.kind==='salary'&&e.who===w.name))out.push(`👤 مرتب ${esc(w.name)} لسه متسجلش <button class="btn sm acc" onclick="expModal('salary','${esc(w.name)}')">سجّله</button>`)});
   return out;
 }
 function aDash(){
@@ -1143,7 +1164,7 @@ function aPnl(){
 /* ---- PRODUCTS ---- */
 function aProducts(){
   pane().innerHTML=`<div class="note">الموديلات بتتعمل لوحدها من «بضاعة جت». من هنا تغيّر الصورة والسعر، أو تصلّح العدد بعد الجرد.</div>
-  ${prodGrid(S.products,'editP',p=>`${money(p.price)} • ${stockOf(p)} قطعة${p.published?'':' • مخفي'}`)}`;
+  ${prodGrid(S.products,'editP',p=>`${money(p.price)} • ${stockOf(p)} قطعة`)}`;
 }
 let pImg=null;
 function editP(id){
@@ -1152,7 +1173,6 @@ function editP(id){
   <form onsubmit="saveP(event,'${id}')">
   <div class="row2"><label class="f">أقل سعر<input class="inp big" name="min" type="number" inputmode="numeric" value="${p.minPrice}"></label><label class="f">سعر البيع<input class="inp big" name="price" type="number" inputmode="numeric" value="${p.price}"></label></div>
   <label class="btn" style="width:100%;margin:6px 0">📷 تغيير الصورة<input type="file" accept="image/*" hidden onchange="readImg(this.files[0]).then(d=>{pImg=d;this.parentNode.firstChild.textContent='✅ الصورة جاهزة '})"></label>
-  <label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:700"><input type="checkbox" name="pub" ${p.published?'checked':''} style="width:20px;height:20px"> يظهر في الصفحة</label>
   <details><summary class="mut">تعديلات أكتر (الاسم، العدد، الوصف)</summary>
     <label class="f">الاسم<input name="name" value="${esc(p.name)}" required></label><label class="f">النوع<input name="cat" value="${esc(p.cat)}"></label>
     <label class="f">الوصف<textarea name="desc" rows="2">${esc(p.desc)}</textarea></label>
@@ -1164,7 +1184,7 @@ async function saveP(e,id){e.preventDefault();const f=e.target,p=S.products.find
   if(+f.price.value<+f.min.value)return toast('سعر البيع أقل من أقل سعر');
   const deltas={};new Set([...Object.keys(item.sizes),...Object.keys(p.sizes)]).forEach(k=>{const d=(item.sizes[k]||0)-(p.sizes[k]||0);if(d)deltas[k]=d});
   if(Object.keys(deltas).length)await save('adjust',{id:uid(),date:Date.now(),productId:id,deltas,reason:'تسوية جرد',user:me.id,cost:p.cost});
-  Object.assign(p,{name:f.name.value,cat:f.cat.value,minPrice:+f.min.value,price:+f.price.value,desc:f.desc.value,published:f.pub.checked});
+  Object.assign(p,{name:f.name.value,cat:f.cat.value,minPrice:+f.min.value,price:+f.price.value,desc:f.desc.value});
   if(pImg)p.img=pImg;await save('products',p);closeModal();toast('اتحفظ ✔');aProducts()}
 
 /* ---- REELS ---- */
@@ -1194,9 +1214,7 @@ function aSettings(){
   <div style="display:flex;gap:8px"><button class="btn" onclick="S.settings.users.push({id:uid(),name:'شخص جديد',pin:String(1000+Math.floor(Math.random()*9000)),role:'seller',salary:0,disc:false,discMax:0});saveUsers()">+ شخص جديد</button><button class="btn acc" onclick="saveUsers()">✔ حفظ الناس</button></div></div>
   <form onsubmit="saveSet(event)">
   <div class="box"><h4>💵 الدرج والإيجار والاحتياطي</h4><div class="row3">${fld('float','الفكة اللي بتفضل في الدرج','number')}${fld('rent','الإيجار الشهري','number')}${fld('reserve','احتياطي التصنيع %','number')}</div></div>
-  <div class="box"><h4>📞 بيانات المحل</h4><div class="row2">${fld('phone','رقم الاتصال')}${fld('whatsapp','واتساب (يبدأ بـ 20)')}</div>
-  <div class="row2">${fld('instapay','حساب انستاباي')}${fld('wallet','رقم المحفظة')}</div>${fld('address','العنوان')}${fld('insta','يوزر انستجرام')}</div>
-  <div class="box"><h4>🐺 قواعد الجرد</h4><div class="row3">${fld('slowDays','تقيل بعد كام يوم','number')}${fld('fastDays','مربح لو خلص في كام يوم','number')}${fld('lowStock','نبهني لما يفضل','number')}</div>${fld('reelHours','الفيديو يفضل كام ساعة','number')}</div>
+  <div class="box"><h4>🐺 قواعد الجرد</h4><div class="row3">${fld('slowDays','تقيل بعد كام يوم','number')}${fld('fastDays','مربح لو خلص في كام يوم','number')}${fld('lowStock','نبهني لما يفضل','number')}</div></div>
   <button class="btn acc huge" style="margin-bottom:14px">✔ حفظ الإعدادات</button></form>
   <div class="box"><h4>☁️ السحابة (Supabase)</h4>
   <p class="mut" style="margin-bottom:8px">لما الجهاز يتوصل، كل حاجة بتتسجل عليه بتتبعت للسحابة وبتظهر على باقي الأجهزة. من غير نت بيشتغل عادي ويبعت لما النت يرجع.</p>
@@ -1207,8 +1225,8 @@ function aSettings(){
   :`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="syncNow().then(aSettings)">🔄 زامن دلوقتي</button><button class="btn" onclick="queueAll()">⬆️ ارفع كل بيانات الجهاز ده (مرة واحدة من الجهاز الأساسي)</button><button class="btn bad" onclick="cloudLogout().then(aSettings)">افصل الجهاز</button></div>`}</div>
   <div class="box"><h4>💾 نسخة احتياطية</h4><p class="mut" style="margin-bottom:8px">البيانات محفوظة على الجهاز ده بس. خد نسخة كل أسبوع.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="exportData()">⬇️ تصدير نسخة</button><label class="btn">⬆️ استرجاع نسخة<input type="file" accept=".json" hidden onchange="importData(this.files[0])"></label></div><div id="exp"></div></div>
-  <div class="box"><h4>البيانات التجريبية</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="seed(true).then(()=>{toast('اتحملت');renderAdmin()})">تحميل بيانات تجريبية</button>
-  <button class="btn bad" onclick="if(this.dataset.c){wipe()}else{this.dataset.c=1;this.textContent='متأكد؟ هيمسح كل حاجة'}">🗑 مسح كل البيانات</button></div></div>`;
+  <div class="box"><h4>🗑 البداية من الصفر</h4><p class="mut" style="margin-bottom:8px">بيمسح كل البيع والفلوس والبضاعة من كل الأجهزة (الناس والأرقام السرية بتفضل). للاستخدام مرة واحدة قبل الشغل الحقيقي.</p>
+  <input class="inp" id="wipeOk" placeholder="اكتب كلمة: امسح"><button class="btn bad huge" onclick="if($('#wipeOk').value.trim()==='امسح')wipe();else toast('اكتب كلمة امسح الأول')">🗑 امسح كل البيانات</button></div>`;
 }
 async function saveUsers(){const ps=partnersU();const tot=sum(ps,p=>p.share);if(!ps.length)return toast('لازم يبقى فيه شريك واحد على الأقل');
   if(new Set(users().map(u=>String(u.pin))).size!==users().length)return toast('فيه رقمين سريين زي بعض');
@@ -1223,6 +1241,10 @@ function exportData(){
 async function importData(file){try{const d=JSON.parse(await file.text());for(const s of DATA){await DB.clear(s);S[s]=[];for(const o of d[s]||[])await save(s,o)}if(d.settings){S.settings={...DEF,...d.settings};if(!S.settings.users)S.settings.users=DEF_USERS;await saveSettings()}toast('النسخة اترجعت ✔');logout()}catch(e){toast('الملف مش صالح')}}
 async function wipe(){if(sb&&syncState!=='off'){const {error}=await sb.from(TABLE).delete().neq('store','settings');if(error)return toast('مقدرتش أمسح من السحابة: '+error.message);lsSet('wolfes-pull','1970-01-01T00:00:00Z')}const keepUsers=S.settings.users;for(const s of STORES.filter(x=>x!=='reels')){await DB.clear(s);S[s]=[]}S.settings={...DEF,users:keepUsers,seeded:true,wipeAt:Date.now()};lsSet('wolfes-wiped',S.settings.wipeAt);await saveSettings();rebuild();cart=[];bag=[];persistCart();toast('اتمسح كله');openTab('dash')}
 
+
+/* ---- one tap = one record (a double tap can't save twice) ---- */
+['payDo','custDo','swapDo','supDo','expDo','moveDo','trDo','saveInv','closeDo','doOpen','clothesDo','doVoid','saveP','saveSet','saveUsers'].forEach(n=>{const f=window[n];if(!f)return;let busy=false;
+  window[n]=async function(...a){if(busy)return;busy=true;try{return await f.apply(this,a)}finally{busy=false}}});
 
 /* ============ DEMO DATA (the example from the brief) ============ */
 async function seed(force){
@@ -1254,7 +1276,6 @@ async function seed(force){
   S.settings={...DEF,...(S.settings.find(x=>x.id==='main')||{})};if(!S.settings.users)S.settings.users=JSON.parse(JSON.stringify(DEF_USERS));
   S.settings.users.forEach(u=>{if(u.discMax==null)u.discMax=u.role==='seller'?100:0});
   rebuild();await seed(false);await purgeReels();persistCart();render();initSync();
-  setInterval(async()=>{const before=S.reels.length;await purgeReels();if(S.reels.length!==before)render()},60000);
 })();
 </script>
 </body>
