@@ -276,6 +276,43 @@ main,header{position:relative;z-index:1}
 .box{border-radius:20px}
 .login .mark{width:128px;height:128px;margin:0 auto 10px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#1f1f23 55%,#141416);border:1px solid #2c2c31;box-shadow:0 0 0 6px rgba(255,59,31,.06),0 0 40px rgba(255,59,31,.25)}
 .login .mark svg{width:94px;height:auto}
+
+/* ---- Stitch shell ---- */
+body.in header.top{display:none}
+.ic{width:1em;height:1em;display:block}
+.sthead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px 14px}
+.sttl{display:flex;align-items:center;gap:10px;min-width:0}
+.sthead h1{font-size:24px;font-weight:800;line-height:1.3;display:flex;align-items:center;gap:6px}
+.sthead p{color:var(--mut);font-size:13px;font-weight:600;margin-top:2px}
+.sthead p small{font-size:12px}
+.wave{display:inline-block;animation:wave 2.2s ease-in-out infinite;transform-origin:70% 70%}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(14deg)}20%,40%{transform:rotate(-8deg)}}
+.stend{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.wpill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#141416;border:1px solid #2a2a2f;font-family:Anton,sans-serif;font-size:13px;letter-spacing:1.5px;direction:ltr}
+.wpill .wolf{width:18px;height:auto}
+.rbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#141416;border:1px solid #2a2a2f;color:var(--mut);font-size:19px;flex-shrink:0}
+.rbtn:active{transform:scale(.92)}
+.tile span{font-size:22px;color:var(--tx)}
+.tile span .ic{width:24px;height:24px}
+.tile.main span .ic{width:26px;height:26px}
+.tabbar{border-radius:0;padding-top:6px}
+.tabbar .tbi{font-size:22px;display:grid;place-items:center;height:30px}
+.tabbar .tbi .ic{width:23px;height:23px}
+.tabbar button.sell .tbi{width:52px;height:38px;border-radius:14px;background:linear-gradient(160deg,#ff5a35,#e2290f);box-shadow:0 8px 20px -8px rgba(255,59,31,.9);color:#fff}
+.tabbar button.sell{background:none;box-shadow:none;color:var(--acc)}
+.tabbar button.on{background:none;color:var(--tx)}
+.tabbar button.on .tbi{color:var(--tx)}
+.tabbar button.on:not(.sell) .tbi{background:#232327;border-radius:14px;width:52px;height:38px}
+.chipg{display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(34,197,94,.5)}
+.chipg .ic{width:14px;height:14px}
+.inp.search{font-size:16px;padding:14px 16px;border-radius:18px;background:#141416;border-color:#2a2a2f;text-align:right;margin-bottom:6px}
+
+.sttl>div{min-width:0}
+.sthead h1{font-size:21px;white-space:nowrap}
+.sthead p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tiles .tile.main{padding:13px 16px;font-size:20px}
+.tiles .tile.main span .ic{width:24px;height:24px}
+.groups{margin-top:6px}
 </style>
 </head>
 <body>
@@ -646,7 +683,7 @@ function closeModal(){$('#modal').classList.add('hidden');$('#modal').innerHTML=
 
 /* ============ LOGIN: big number pad, no typing ============ */
 let pinBuf='';
-function renderLogin(){
+function renderLogin(){document.body.classList.remove('in');
   const needCloud=!!cloudCfg().url&&syncState==='login', offline=!!cloudCfg().url&&syncState==='offline'&&!lsGet('wolfes-pull',null);
   $('#app').innerHTML=`<div class="login"><div class="mark">${logoSVG(96)}</div><div class="wordmark" style="font-size:52px">WOLFES</div><p class="mut" style="margin-bottom:18px">حسابات المحل</p>
   ${offline?`<div class="note">📶 أول مرة على الجهاز ده محتاج نت. اتأكد إن النت شغال وافتح الصفحة تاني.</div>`
@@ -800,14 +837,18 @@ function pinModal(){
 }
 function login(pin){const u=users().find(x=>String(x.pin)===String(pin));if(!u)return toast('الرقم السري غلط');me=u;unlocked=true;closeModal();tab='dash';go('admin');toast('أهلاً '+u.name)}
 function logout(){me=null;unlocked=false;pinBuf='';go('login')}
-const TILES=[['day','📅','اليوم',1],['pos','🛒','بيع',1],['ret','↩️','مرتجع وتبديل',1],['exp','🧾','مصاريف',1],['cust','📒','الزباين',1],['boxes','💰','الخزن'],['inv','📥','بضاعة جت'],['partners','🤝','الشركاء'],['stock','🐺','الجرد'],['pnl','📊','الحسابات'],['log','📜','السجل'],['products','👕','الأسعار والصور'],['settings','⚙️','الإعدادات']];
+const ICONS={'home':'<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>', 'cart':'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>', 'cal':'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>', 'swap':'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>', 'receipt':'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 12h8M8 16h5"/>', 'users':'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>', 'wallet':'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>', 'truck':'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>', 'gem':'<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6M2 9h20"/>', 'box':'<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12M7.5 4.27l9 5.15"/>', 'chart':'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>', 'hist':'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>', 'shirt':'<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>', 'gear':'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>', 'book':'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h7M9 11h5"/>', 'out':'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>', 'back':'<path d="M5 12h14M12 5l7 7-7 7"/>', 'chev':'<path d="m15 18-6-6 6-6"/>', 'up':'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>'};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||''}</svg>`;
+const TILES=[['day','cal','اليوم',1],['pos','cart','بيع',1],['ret','swap','مرتجع وتبديل',1],['exp','receipt','مصاريف',1],['cust','book','الزباين',1],['boxes','wallet','الخزن'],['inv','truck','بضاعة جت'],['partners','gem','الشركاء'],['stock','box','الجرد'],['pnl','chart','الحسابات'],['log','hist','السجل'],['products','shirt','الأسعار والصور'],['settings','gear','الإعدادات']];
 const myTiles=()=>TILES.filter(t=>isPartner()||t[3]);
 function openTab(k){tab=k;renderAdmin();scrollTo(0,0)}
 function renderAdmin(){
   if(!me)return go('store');
   const t=TILES.find(x=>x[0]===tab);if(t&&!myTiles().includes(t))tab='dash';
-  const nav=[['dash','🏠','الرئيسية'],['pos','🛒','بيع'],['day','📅','اليوم'],isPartner()?['pnl','📊','الحسابات']:['ret','↩️','مرتجع']];
-  $('#app').innerHTML=`<nav class="tabbar">${nav.map(([k,i,l])=>`<button class="${k===tab?'on':''} ${k==='pos'?'sell':''}" onclick="openTab('${k}')"><span>${i}</span>${l}</button>`).join('')}</nav><div class="adm"><div class="who"><span>👤 ${esc(me.name)}</span><span id="syncDot" onclick="syncNow()" style="cursor:pointer">${syncBadge()}</span><button class="btn sm" onclick="logout()">خروج</button></div>${tab!=='dash'?`<div class="back"><button class="btn" onclick="openTab('dash')">→ رجوع</button><h2>${t[1]} ${t[2]}</h2></div>`:''}<div id="pane"></div></div>`;
+  const nav=[['dash','home','الرئيسية'],['pos','cart','بيع'],['day','cal','اليوم'],isPartner()?['pnl','chart','الحسابات']:['ret','swap','مرتجع']];document.body.classList.add('in');
+  const DN=['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'][new Date().getDay()],hh=new Date().getHours(),gr=hh<12?'صباح الخير':hh<17?'نهارك سعيد':'مساء الخير';
+  const NAVK=['dash','pos','day','pnl','ret'],title=tab==='dash'?`${gr}، ${esc(me.name.split(' ')[0])} <span class="wave">👋</span>`:esc(t?t[2]:'');
+  $('#app').innerHTML=`<nav class="tabbar">${nav.map(([k,i,l])=>`<button class="${k===tab?'on':''} ${k==='pos'?'sell':''}" onclick="openTab('${k}')"><span class="tbi">${ic(i)}</span>${l}</button>`).join('')}</nav><div class="adm"><div class="sthead"><div class="sttl">${NAVK.includes(tab)?'':`<button class="rbtn" onclick="openTab('dash')" aria-label="رجوع">${ic('back')}</button>`}<div><h1>${title}</h1><p>${DN} • ${esc(me.name)} <span id="syncDot" onclick="syncNow()">${syncBadge()}</span></p></div></div><div class="stend"><span class="wpill">WOLFES ${logoSVG(18)}</span><button class="rbtn" onclick="logout()" aria-label="خروج">${ic('out')}</button></div></div><div id="pane"></div></div>`;
   requestAnimationFrame(()=>countUp($('#pane')));
   ({dash:aDash,cust:aCust,day:aDay,pos:aPos,ret:aRet,exp:aExp,boxes:aBoxes,inv:aInv,partners:aPartners,stock:aStock,pnl:aPnl,log:aLog,products:aProducts,orders:aOrders,reels:aReels,settings:aSettings})[tab]();
 }
@@ -846,9 +887,9 @@ function aDash(){
   const hero=`<div class="hero2"><div class="h2top"><div><small>بيع النهارده</small><b class="big2">${isPartner()?money(tday.netRev):(ds?ds.pieces+' قطعة':'—')}</b></div>
     <span class="pill ${od?'on':''}">${od?'● اليوم مفتوح':'○ اليوم مقفول'}</span></div>
     <div class="bars">${bars.map((v,i)=>`<i class="${i===nowH?'now':''}" style="height:${Math.max(6,v/mx*100)}%"></i>`).join('')}</div>
-    <div class="h2bot"><span>12 الضهر</span>${isPartner()?`<span class="chipg">مكسب ${money(Math.max(0,tday.gross))}</span>`:`<span>${ds?ds.bills+' فاتورة':''}</span>`}<span>12 بالليل</span></div></div>`;
-  pane().innerHTML=`<div class="greet">${greet}، ${esc(me.name.split(' ')[0])} 👋</div>${hero}${isPartner()?`<div class="kpis">${(()=>{const m=pnl('month');return kpi('بيع الشهر',money(m.netRev))+kpi(m.net>=0?'صافي مكسب الشهر':'صافي خسارة الشهر',money(Math.abs(m.net)),m.net>=0?'g':'r')})()}</div>`:''}${reminders().map(r=>`<div class="remind">${r}</div>`).join('')}
-  <div class="tiles">${myTiles().map(([k,i,l])=>`<button class="tile ${k==='pos'?'main':''}${k==='settings'?' row':''}" onclick="openTab('${k}')"><span>${i}</span>${l}</button>`).join('')}</div>
+    <div class="h2bot"><span>12 الضهر</span>${isPartner()?`<span class="chipg">${ic('up')} مكسب ${money(Math.max(0,tday.gross))}</span>`:`<span>${ds?ds.bills+' فاتورة':''}</span>`}<span>12 بالليل</span></div></div>`;
+  pane().innerHTML=`${hero}${isPartner()?`<div class="kpis">${(()=>{const m=pnl('month');return kpi('بيع الشهر',money(m.netRev))+kpi(m.net>=0?'صافي مكسب الشهر':'صافي خسارة الشهر',money(Math.abs(m.net)),m.net>=0?'g':'r')})()}</div>`:''}${reminders().map(r=>`<div class="remind">${r}</div>`).join('')}
+  <div class="tiles">${myTiles().map(([k,i,l])=>`<button class="tile ${k==='pos'?'main':''}${k==='settings'?' row':''}" onclick="openTab('${k}')"><span>${ic(i)}</span>${l}</button>`).join('')}</div>
   ${isPartner()?groupsHTML(groups()):''}`;
 }
 function groups(){const G={fast:[],slow:[],low:[],out:[]};S.products.forEach(p=>{const a=analyze(p);a.tags.forEach(t=>G[t]&&G[t].push({p,a}))});return G}
@@ -938,8 +979,7 @@ let posQ='',bag=[],sm={qty:1},co={};
 function aPos(){
   if(needDay())return;
   const today=S.bills.filter(b=>inRange(b.date,'today')).sort((a,b)=>b.date-a.date);
-  pane().innerHTML=`<div class="note">اضغط على صورة القطعة وضيفها للشنطة، وبعدين «الدفع» 👇</div>
-  <input class="inp big" placeholder="🔍 دوّر بالاسم" value="${esc(posQ)}" oninput="posQ=this.value;posGrid()"><div id="pg"></div>
+  pane().innerHTML=`<input class="inp search" placeholder="ابحث باسم القطعة…" value="${esc(posQ)}" oninput="posQ=this.value;posGrid()"><div id="pg"></div>
   <div class="box" style="margin-top:14px"><h4>فواتير النهارده (${today.filter(live).length})</h4>${billList(today)}</div><div style="height:80px"></div>
   <div class="bagbar" id="bagbar"></div>`;posGrid();bagBar();
 }
