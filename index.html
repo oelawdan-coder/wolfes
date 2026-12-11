@@ -184,7 +184,59 @@ button.kpi{color:inherit;font:inherit;cursor:pointer}
 .dots{display:flex;justify-content:center;gap:14px;margin-bottom:18px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--mut)}.dots i.on{background:var(--acc);border-color:var(--acc)}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pad button{height:68px;border-radius:18px;background:var(--card2);border:1px solid var(--line);font-size:28px;font-weight:800}.pad button:active{background:var(--acc)}
 .pad button:nth-child(10),.pad button:nth-child(12){font-size:18px}
-#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:80;background:var(--tx);color:#000;padding:10px 18px;border-radius:12px;font-weight:800;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
+
+/* ---- motion & atmosphere ---- */
+body{background:radial-gradient(120% 60% at 50% -10%,rgba(255,59,31,.16),transparent 60%),var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.06;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>")}
+main,header{position:relative;z-index:1}
+.wolf .weye{animation:eyes 3.2s ease-in-out infinite;transform-origin:center}
+@keyframes eyes{0%,100%{filter:drop-shadow(0 0 2px #ff3b1f)}50%{filter:drop-shadow(0 0 7px #ff6a2a) brightness(1.25)}}
+.login .mark{animation:float 5s ease-in-out infinite,glow 3.2s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 18px rgba(255,59,31,.25))}50%{filter:drop-shadow(0 0 38px rgba(255,59,31,.55))}}
+.login>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}.login>*:nth-child(2){animation-delay:.06s}.login>*:nth-child(3){animation-delay:.12s}.login>*:nth-child(4){animation-delay:.18s}.login>*:nth-child(5){animation-delay:.24s}.login>*:nth-child(6){animation-delay:.3s}
+.pad button{transition:transform .12s,background .15s}.pad button:active{transform:scale(.9)}
+.dots i{transition:all .2s}.dots i.on{transform:scale(1.25);box-shadow:0 0 12px var(--acc)}
+.shake{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+#pane>*{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+#pane>*:nth-child(2){animation-delay:.04s}#pane>*:nth-child(3){animation-delay:.08s}#pane>*:nth-child(4){animation-delay:.12s}#pane>*:nth-child(5){animation-delay:.16s}#pane>*:nth-child(n+6){animation-delay:.2s}
+.back,.who{animation:rise .3s both}
+.tiles .tile{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+.tiles .tile:nth-child(2){animation-delay:.03s}.tiles .tile:nth-child(3){animation-delay:.06s}.tiles .tile:nth-child(4){animation-delay:.09s}.tiles .tile:nth-child(5){animation-delay:.12s}.tiles .tile:nth-child(6){animation-delay:.15s}.tiles .tile:nth-child(7){animation-delay:.18s}.tiles .tile:nth-child(8){animation-delay:.21s}.tiles .tile:nth-child(9){animation-delay:.24s}.tiles .tile:nth-child(n+10){animation-delay:.27s}
+@keyframes pop{from{opacity:0;transform:scale(.85) translateY(10px)}}
+.tile{transition:transform .15s,border-color .2s,box-shadow .2s;background:linear-gradient(180deg,#19191c,#121214)}
+.tile:active{transform:scale(.94)}
+.tile.main{background:linear-gradient(160deg,#ff5a35,#e2290f);box-shadow:0 10px 30px -10px rgba(255,59,31,.7)}
+.tiles .tile.main{grid-column:1/-1;flex-direction:row;justify-content:center;gap:14px;font-size:24px;padding:22px 10px;order:-1}.tiles .tile.main span{font-size:40px}
+.btn,.sz,.chip,.pc,.li,.kpi{transition:transform .12s,background .2s,border-color .2s,box-shadow .2s}
+.btn:active,.sz:active,.chip:active,.pc:active,.li:active{transform:scale(.96)}
+.btn.acc{box-shadow:0 8px 24px -10px rgba(255,59,31,.8)}.btn.ok{box-shadow:0 8px 24px -10px rgba(34,197,94,.7)}
+.sz.on{box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.kpi{background:linear-gradient(180deg,#18181b,#121214)}
+.modal{animation:fade .2s both;backdrop-filter:blur(4px)}@keyframes fade{from{opacity:0}}
+.sheet{animation:sheet .38s cubic-bezier(.2,.9,.25,1.05) both;border-top:1px solid #2f2f35}
+@keyframes sheet{from{transform:translateY(100%)}}
+.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:#3a3a40;margin:-6px auto 10px}
+
+.greet{font-size:22px;font-weight:800;margin:2px 0 12px}
+.hero2{border-radius:24px;padding:18px;margin-bottom:14px;background:radial-gradient(120% 120% at 100% 0%,rgba(255,59,31,.28),transparent 55%),linear-gradient(180deg,#17171a,#101012);border:1px solid #2a2a2f;box-shadow:0 20px 40px -24px rgba(255,59,31,.45)}
+.h2top{display:flex;justify-content:space-between;align-items:flex-start}.h2top small{color:var(--mut);font-weight:700}.big2{display:block;font-size:38px;line-height:1.15;letter-spacing:-.5px}
+.pill{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:#222;color:var(--mut)}.pill.on{background:rgba(34,197,94,.15);color:var(--ok)}
+.bars{display:flex;align-items:flex-end;gap:5px;height:64px;margin:16px 0 8px}.bars i{flex:1;border-radius:6px 6px 3px 3px;background:#2b2b31;animation:grow .7s cubic-bezier(.2,.9,.3,1) both;transform-origin:bottom}.bars i.now{background:linear-gradient(180deg,#ff6a45,#ff3b1f);box-shadow:0 0 14px rgba(255,59,31,.6)}
+.bars i:nth-child(n){animation-delay:calc(var(--i,0)*1ms)}
+@keyframes grow{from{transform:scaleY(0)}}
+.h2bot{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mut)}.chipg{background:rgba(34,197,94,.15);color:var(--ok);font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px}
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(14,14,16,.92);backdrop-filter:blur(14px);border-top:1px solid #222226}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;font-weight:800;color:var(--mut);padding:6px 0;border-radius:14px;transition:transform .12s,background .2s,color .2s}
+.tabbar button span{font-size:22px;line-height:1.1}.tabbar button.on{color:var(--tx);background:#1d1d21}.tabbar button.sell{color:#fff;background:linear-gradient(160deg,#ff5a35,#e2290f);box-shadow:0 8px 20px -8px rgba(255,59,31,.8)}
+.tabbar button:active{transform:scale(.92)}
+.adm{padding-bottom:110px}
+.bagbar{bottom:72px;border:1px solid var(--ok);border-radius:18px;left:10px;right:10px}
+#toast{transform:translate(-50%,24px);transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .25s}#toast.on{transform:translate(-50%,0)}
+.bagbar{animation:rise .3s both;background:rgba(20,20,22,.92);backdrop-filter:blur(10px)}
+.ind{animation:rise .25s both}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+#toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);z-index:80;background:var(--tx);color:#000;padding:10px 18px;border-radius:12px;font-weight:800;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 </style>
 </head>
@@ -199,16 +251,12 @@ button.kpi{color:inherit;font:inherit;cursor:pointer}
 
 <script>
 /* ============ LOGO (original geometric wolf) ============ */
-function logoSVG(w=34,eye='#ff3b1f',fg='#f3f1ec'){
-  return `<svg width="${w}" height="${w}" viewBox="0 0 100 100" aria-label="WOLFES">
-  <polygon points="20,6 40,33 16,42" fill="${fg}"/><polygon points="80,6 60,33 84,42" fill="${fg}"/>
-  <polygon points="16,42 40,33 50,40 60,33 84,42 76,64 50,96 24,64" fill="${fg}"/>
-  <polygon points="16,42 40,33 50,40 50,96 24,64" fill="#000" fill-opacity=".12"/>
-  <polygon points="29,51 45,56 33,60" fill="${eye}"/><polygon points="71,51 55,56 67,60" fill="${eye}"/>
-  <polygon points="42,72 50,86 58,72 50,77" fill="#0b0b0c"/>
-  <polygon points="26,8 37,30 22,38" fill="#0b0b0c" fill-opacity=".35"/><polygon points="74,8 63,30 78,38" fill="#0b0b0c" fill-opacity=".35"/>
-  </svg>`;
+let _lg=0;
+// original low-poly wolf head (realistic proportions, light from the left, glowing eyes)
+function logoSVG(w=34){const id='weg'+(++_lg);
+  return `<svg class="wolf" width="${w}" height="${Math.round(w*.98)}" viewBox="0 0 200 196" aria-label="WOLFES">${WOLF.replaceAll('WEGID',id)}</svg>`;
 }
+const WOLF=`<defs><radialGradient id="WEGID"><stop offset="0" stop-color="#ffd2a6"/><stop offset=".45" stop-color="#ff5a1f"/><stop offset="1" stop-color="#b3200a"/></radialGradient></defs><polygon points="48,12 28,72 72,52" fill="#9c9c9c"/><polygon points="152,12 172,72 128,52" fill="#868686"/><polygon points="51,28 38,64 66,52" fill="#2b2b2b"/><polygon points="149,28 162,64 134,52" fill="#242424"/><polygon points="72,52 100,46 78,78" fill="#ececec"/><polygon points="128,52 100,46 122,78" fill="#cacaca"/><polygon points="100,46 100,90 78,78" fill="#d6d6d6"/><polygon points="100,46 100,90 122,78" fill="#b8b8b8"/><polygon points="28,72 72,52 78,78" fill="#c2c2c2"/><polygon points="172,72 128,52 122,78" fill="#a6a6a6"/><polygon points="28,72 78,78 62,92" fill="#a9a9a9"/><polygon points="172,72 122,78 138,92" fill="#919191"/><polygon points="28,72 62,92 24,98" fill="#8d8d8d"/><polygon points="172,72 138,92 176,98" fill="#797979"/><polygon points="24,98 62,92 14,122" fill="#777"/><polygon points="176,98 138,92 186,122" fill="#666666"/><polygon points="14,122 62,92 34,128" fill="#9b9b9b"/><polygon points="186,122 138,92 166,128" fill="#858585"/><polygon points="34,128 62,92 60,130" fill="#b3b3b3"/><polygon points="166,128 138,92 140,130" fill="#999999"/><polygon points="34,128 60,130 24,150" fill="#6c6c6c"/><polygon points="166,128 140,130 176,150" fill="#5c5c5c"/><polygon points="24,150 60,130 58,162" fill="#868686"/><polygon points="176,150 140,130 142,162" fill="#737373"/><polygon points="62,92 86,96 78,120" fill="#cacaca"/><polygon points="138,92 114,96 122,120" fill="#adadad"/><polygon points="86,96 100,90 100,118" fill="#e4e4e4"/><polygon points="114,96 100,90 100,118" fill="#c4c4c4"/><polygon points="86,96 100,118 78,120" fill="#d2d2d2"/><polygon points="114,96 100,118 122,120" fill="#b4b4b4"/><polygon points="78,120 100,118 88,148" fill="#f3f3f3"/><polygon points="122,120 100,118 112,148" fill="#d0d0d0"/><polygon points="60,130 78,120 88,148" fill="#bebebe"/><polygon points="140,130 122,120 112,148" fill="#a3a3a3"/><polygon points="60,130 88,148 58,162" fill="#a1a1a1"/><polygon points="140,130 112,148 142,162" fill="#8a8a8a"/><polygon points="58,162 88,148 100,182" fill="#8a8a8a"/><polygon points="142,162 112,148 100,182" fill="#767676"/><polygon points="88,148 100,160 100,182" fill="#666"/><polygon points="112,148 100,160 100,182" fill="#575757"/><polygon points="78,78 62,92 86,96" fill="#b7b7b7"/><polygon points="122,78 138,92 114,96" fill="#9d9d9d"/><polygon points="78,78 86,96 100,90" fill="#cbcbcb"/><polygon points="122,78 114,96 100,90" fill="#aeaeae"/><polygon points="62,92 78,120 60,130" fill="#acacac"/><polygon points="138,92 122,120 140,130" fill="#939393"/><polygon points="62,88 88,92 86,97 63,93" fill="#1f1f1f"/><polygon points="138,88 112,92 114,97 137,93" fill="#1a1a1a"/><polygon points="86,146 114,146 107,159 93,159" fill="#0d0d0d"/><polygon points="90,147 100,147 96,152" fill="#3a3a3a"/><g class="weye"><polygon points="64,93 86,97 74,102" fill="url(#WEGID)"/><polygon points="136,93 114,97 126,102" fill="url(#WEGID)"/></g>`;
 document.getElementById('hlogo').innerHTML=logoSVG(30);
 
 /* ============ DATABASE (IndexedDB, falls back to memory) ============ */
@@ -567,13 +615,14 @@ function renderLogin(){
     <label class="f">إيميل المحل<input id="ce" dir="ltr" type="email" autocomplete="username"></label><label class="f">الباسورد<input id="cp" dir="ltr" type="password" autocomplete="current-password"></label>
     <button class="btn acc huge" onclick="cloudLogin(SB_URL,SB_KEY,$('#ce').value,$('#cp').value)">✔ وصّل الجهاز</button></div>`
   :`<p style="font-weight:800;margin-bottom:10px">اكتب رقمك السري</p><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?'on':''}"></i>`).join('')}</div>
-    <div class="pad" dir="ltr">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="pinKey('${n}')">${n}</button>`).join('')}<button onclick="pinBuf='';renderLogin()">مسح</button><button onclick="pinKey('0')">0</button><button onclick="pinBuf=pinBuf.slice(0,-1);renderLogin()">⌫</button></div>
+    <div class="pad" dir="ltr">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="pinKey('${n}')">${n}</button>`).join('')}<button onclick="pinBuf='';updDots()">مسح</button><button onclick="pinKey('0')">0</button><button onclick="pinBuf=pinBuf.slice(0,-1);updDots()">⌫</button></div>
     ${syncBadge()?`<p class="mut" style="margin-top:12px">${syncBadge()}</p>`:''}`}</div>`;
 }
 function pinKey(d){if(pinBuf.length>=6)return;pinBuf+=d;const u=users().find(x=>String(x.pin)===pinBuf);
   if(u){pinBuf='';me=u;tab='dash';go('admin');toast('أهلاً '+u.name);return}
-  if(pinBuf.length>=Math.max(4,...users().map(x=>String(x.pin).length))){pinBuf='';toast('الرقم السري غلط');}
-  renderLogin()}
+  if(pinBuf.length>=Math.max(4,...users().map(x=>String(x.pin).length))){toast('الرقم السري غلط');const d=$('.dots');updDots();d&&d.classList.add('shake');setTimeout(()=>{pinBuf='';updDots();d&&d.classList.remove('shake')},420);return}
+  updDots()}
+function updDots(){const d=$('.dots');if(!d)return renderLogin();d.querySelectorAll('i').forEach((e,i)=>e.classList.toggle('on',i<pinBuf.length))}
 /* ============ STOREFRONT (not used) ============ */
 function renderStore(){
   const st=S.settings,live=liveReels();
@@ -718,10 +767,14 @@ function openTab(k){tab=k;renderAdmin();scrollTo(0,0)}
 function renderAdmin(){
   if(!me)return go('store');
   const t=TILES.find(x=>x[0]===tab);if(t&&!myTiles().includes(t))tab='dash';
-  $('#app').innerHTML=`<div class="adm"><div class="who"><span>👤 ${esc(me.name)}</span><span id="syncDot" onclick="syncNow()" style="cursor:pointer">${syncBadge()}</span><button class="btn sm" onclick="logout()">خروج</button></div>${tab!=='dash'?`<div class="back"><button class="btn" onclick="openTab('dash')">→ رجوع</button><h2>${t[1]} ${t[2]}</h2></div>`:''}<div id="pane"></div></div>`;
+  const nav=[['dash','🏠','الرئيسية'],['pos','🛒','بيع'],['day','📅','اليوم'],isPartner()?['pnl','📊','الحسابات']:['ret','↩️','مرتجع']];
+  $('#app').innerHTML=`<nav class="tabbar">${nav.map(([k,i,l])=>`<button class="${k===tab?'on':''} ${k==='pos'?'sell':''}" onclick="openTab('${k}')"><span>${i}</span>${l}</button>`).join('')}</nav><div class="adm"><div class="who"><span>👤 ${esc(me.name)}</span><span id="syncDot" onclick="syncNow()" style="cursor:pointer">${syncBadge()}</span><button class="btn sm" onclick="logout()">خروج</button></div>${tab!=='dash'?`<div class="back"><button class="btn" onclick="openTab('dash')">→ رجوع</button><h2>${t[1]} ${t[2]}</h2></div>`:''}<div id="pane"></div></div>`;
+  requestAnimationFrame(()=>countUp($('#pane')));
   ({dash:aDash,cust:aCust,day:aDay,pos:aPos,ret:aRet,exp:aExp,boxes:aBoxes,inv:aInv,partners:aPartners,stock:aStock,pnl:aPnl,log:aLog,products:aProducts,orders:aOrders,reels:aReels,settings:aSettings})[tab]();
 }
 const pane=()=>$('#pane');
+function countUp(root=document){root.querySelectorAll('.kpi b, .stmt .big b').forEach(el=>{const m=el.textContent.match(/[\d,]+/);if(!m)return;const to=+m[0].replace(/,/g,'');if(!to||to<10)return;const pre=el.textContent.slice(0,m.index),post=el.textContent.slice(m.index+m[0].length),t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/650),v=Math.round(to*(1-Math.pow(1-k,3)));el.textContent=pre+v.toLocaleString('en-US')+post;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
 function kpi(l,v,c=''){return `<div class="kpi ${c}"><small>${l}</small><b>${v}</b></div>`}
 function pick(box,btn){document.querySelectorAll(box+' .sz').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
 function stepper(obj,key,min,max,cb=''){
@@ -747,7 +800,15 @@ function reminders(){
 function aDash(){
   const od=openDayRec(),ds=od?daySummary(od):null;
   const k=isPartner()?(()=>{const t=pnl('today'),m=pnl('month');return kpi('بيع النهارده',money(t.netRev))+kpi('مكسب النهارده',money(t.gross),t.gross>=0?'g':'r')+kpi('بيع الشهر',money(m.netRev))+kpi('صافي مكسب الشهر',money(m.net),m.net>=0?'g':'r')})():(ds?kpi('فواتير النهارده',ds.bills)+kpi('قطع اتباعت',ds.pieces):'');
-  pane().innerHTML=`${k?`<div class="kpis">${k}</div>`:''}${reminders().map(r=>`<div class="remind">${r}</div>`).join('')}
+  const h=new Date().getHours(),greet=h<12?'صباح الخير':h<17?'نهارك سعيد':'مساء الخير';
+  // today's sales per hour (12:00 → 23:00) for the hero card
+  const sod=new Date();sod.setHours(0,0,0,0);const bars=Array.from({length:12},(_,i)=>sum(S.sales.filter(x=>live(x)&&x.date>=sod.getTime()+(12+i)*36e5&&x.date<sod.getTime()+(13+i)*36e5),x=>x.price*x.qty));
+  const mx=Math.max(1,...bars),nowH=h-12,tday=pnl('today');
+  const hero=`<div class="hero2"><div class="h2top"><div><small>بيع النهارده</small><b class="big2">${isPartner()?money(tday.netRev):(ds?ds.pieces+' قطعة':'—')}</b></div>
+    <span class="pill ${od?'on':''}">${od?'● اليوم مفتوح':'○ اليوم مقفول'}</span></div>
+    <div class="bars">${bars.map((v,i)=>`<i class="${i===nowH?'now':''}" style="height:${Math.max(6,v/mx*100)}%"></i>`).join('')}</div>
+    <div class="h2bot"><span>12 الضهر</span>${isPartner()?`<span class="chipg">مكسب ${money(Math.max(0,tday.gross))}</span>`:`<span>${ds?ds.bills+' فاتورة':''}</span>`}<span>12 بالليل</span></div></div>`;
+  pane().innerHTML=`<div class="greet">${greet}، ${esc(me.name.split(' ')[0])} 👋</div>${hero}${isPartner()?`<div class="kpis">${(()=>{const m=pnl('month');return kpi('بيع الشهر',money(m.netRev))+kpi(m.net>=0?'صافي مكسب الشهر':'صافي خسارة الشهر',money(Math.abs(m.net)),m.net>=0?'g':'r')})()}</div>`:''}${reminders().map(r=>`<div class="remind">${r}</div>`).join('')}
   <div class="tiles">${myTiles().map(([k,i,l])=>`<button class="tile ${k==='pos'?'main':''}" onclick="openTab('${k}')"><span>${i}</span>${l}</button>`).join('')}</div>
   ${isPartner()?groupsHTML(groups()):''}`;
 }
