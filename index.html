@@ -238,6 +238,23 @@ main,header{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 #toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);z-index:80;background:var(--tx);color:#000;padding:10px 18px;border-radius:12px;font-weight:800;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
+
+/* ---- Stitch-inspired polish ---- */
+.tile{gap:8px;padding:14px 6px 12px;border-color:#232327}
+.tile span{width:52px;height:52px;display:grid;place-items:center;font-size:28px;border-radius:16px;background:linear-gradient(160deg,#232328,#18181b);border:1px solid #2c2c31;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.tile.main span{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25)}
+.tiles .tile.main span{width:56px;height:56px;font-size:32px}
+.pc{position:relative;border-color:#232327;transition:transform .12s,border-color .2s,box-shadow .2s}
+.pc.inbag{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 10px 24px -14px rgba(255,59,31,.9)}
+.pc .badge{position:absolute;top:6px;right:6px;min-width:24px;height:24px;border-radius:12px;background:var(--acc);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;padding:0 6px;box-shadow:0 4px 10px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.pc b{text-align:right;padding:6px 8px 0}.pc small{display:block;text-align:right;padding:0 8px}
+.bagbar{background:linear-gradient(90deg,#16a34a,#22c55e);border-top:0;color:#04110a;font-weight:800;margin:0 10px;border-radius:18px;left:0;right:0;box-shadow:0 14px 30px -12px rgba(34,197,94,.7)}
+.bagbar .btn.ok{background:#04110a;color:#fff;border-color:#04110a}
+.chip.on{background:linear-gradient(160deg,#ff5a35,#e2290f);color:#fff;border-color:transparent;box-shadow:0 6px 16px -8px rgba(255,59,31,.8)}
+.stmt>div:last-child{border-bottom:0}
+.stmt .big{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.35);border-radius:14px;padding:12px;margin-top:8px}
+.stmt .big:has(.bad){background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.4)}
+.pad button{background:linear-gradient(180deg,#1a1a1d,#141416);border-color:#26262b}
 </style>
 </head>
 <body>
@@ -822,7 +839,7 @@ function groupsHTML(G){
   <div class="grp"><h5>⚠️ قرب يخلص</h5><p>فاضل ${st.lowStock} قطع أو أقل</p>${li(G.low,x=>`فاضل: ${sizesTxt(x.p.sizes)}`)}</div>
   <div class="grp"><h5>⛔ خلص من المحل</h5><p>قرر: تجيبه تاني ولا لأ</p>${li(G.out,x=>`اتباع ${x.a.soldC}${x.a.tags.includes('fast')?' — 🔥 هاته تاني':''}`)}</div></div>`;
 }
-function prodGrid(list,fn,sub){return list.length?`<div class="pgrid">${list.map(p=>`<button class="pc" onclick="${fn}('${p.id}')"><img src="${p.img}" alt=""><b>${esc(p.name)}</b><small>${sub(p)}</small></button>`).join('')}</div>`:'<p class="mut" style="margin-top:10px">مفيش حاجة.</p>'}
+function prodGrid(list,fn,sub,cnt){return list.length?`<div class="pgrid">${list.map(p=>{const n=cnt?cnt(p):0;return `<button class="pc${n?' inbag':''}" onclick="${fn}('${p.id}')">${n?`<i class="badge">${n}</i>`:''}<img src="${p.img}" alt=""><b>${esc(p.name)}</b><small>${sub(p)}</small></button>`}).join('')}</div>`:'<p class="mut" style="margin-top:10px">مفيش حاجة.</p>'}
 
 /* ---- CANCEL (never delete: a cancelled record stays visible, struck through, with its reason) ---- */
 let vm={};
@@ -904,8 +921,8 @@ function aPos(){
   <div class="box" style="margin-top:14px"><h4>فواتير النهارده (${today.filter(live).length})</h4>${billList(today)}</div><div style="height:80px"></div>
   <div class="bagbar" id="bagbar"></div>`;posGrid();bagBar();
 }
-function posGrid(){$('#pg').innerHTML=prodGrid(S.products.filter(p=>stockOf(p)>0&&norm(p.name).includes(norm(posQ))),'sellModal',p=>`${money(p.price)} • ${stockOf(p)} قطعة`)}
-function bagBar(){const b=$('#bagbar');if(!b)return;const n=sum(bag,l=>l.qty);if(!n){b.innerHTML='';b.classList.add('hidden');return}
+function posGrid(){$('#pg').innerHTML=prodGrid(S.products.filter(p=>stockOf(p)>0&&norm(p.name).includes(norm(posQ))),'sellModal',p=>`${money(p.price)} • ${stockOf(p)} قطعة`,p=>sum(bag.filter(l=>l.productId===p.id),l=>l.qty))}
+function bagBar(){const b=$('#bagbar');if(!b)return;if($('#pg'))posGrid();const n=sum(bag,l=>l.qty);if(!n){b.innerHTML='';b.classList.add('hidden');return}
   const {total}=priceBill(bag,0);b.classList.remove('hidden');b.innerHTML=`<span>🛍️ ${n} قطعة • <b>${money(total)}</b></span><button class="btn ok" onclick="checkout()">الدفع ←</button>`}
 function sellModal(id){
   const p=S.products.find(x=>x.id===id),inBag=(k)=>sum(bag.filter(l=>l.productId===id&&l.size===k),l=>l.qty);
